@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: #f4f7f6;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Header Section (Navigation remains unchanged) */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+
+    /* Main Content Section */
+    .main-content {
+      max-width: 1200px;
+      margin: 100px auto 0 auto; /* Added top margin to clear the fixed header */
+      padding: 2rem 1rem;
+    }
+
+    /* Task List Section */
+    .task-list {
+      margin-bottom: 20px;
+    }
+    .task-list h2 {
+      font-weight: 600;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 5px;
+    }
+    .task-list ul {
+      list-style: none;
+    }
+    .task-list li {
+      margin-bottom: 15px;
+      padding: 15px;
+      background-color: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .task-list li:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .task-list a {
+      text-decoration: none;
+      color: #337ab7;
+      transition: color 0.2s ease;
+    }
+    .task-list a:hover {
+      color: #23527c;
+    }
+
+    /* Create Task Form */
+    .create-task {
+      margin-top: 40px;
+      background: #fff;
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    .create-task h2 {
+      font-weight: 600;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 5px;
+    }
+    .create-task form {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .create-task label {
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .create-task input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+    .create-task button[type="submit"] {
+      background-color: #337ab7;
+      color: #fff;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background-color 0.2s ease;
+    }
+    .create-task button[type="submit"]:hover {
+      background-color: #23527c;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="navbar">
+      <div class="container">
+        <ul class="nav-list">
+          {% if request.user.is_authenticated %}
+            <li><a href="{% url 'ceoindex' %}">Home</a></li>
+            <li><a href="{% url 'signup' %}">Users</a></li>
+            <li><a href="{% url 'file_list' %}">Files</a></li>
+            <li><a href="{% url 'asignTask' %}">Tasks</a></li>
+            <li><a href="{% url 'department_list' %}">Departments</a></li>
+            <li><a href="{% url 'user_list' %}">Chat</a></li>
+            <li><a href="{% url 'ai' %}">Kero</a></li>
+            <li><a href="{% url 'notifications' %}">Notifications</a></li>
+            <li><a href="{% url 'create_announcement' %}">create announcement</a></li>
+            <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+            <li><a href="{% url 'leaderboard' %}">leaderboard</a></li>
+            <li><a href="{% url 'ceo_profile' %}">Profile</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Section (Removed the "ceo index" header) -->
+  <main class="main-content">
+    <section class="task-list">
+      <h2>Tasks</h2>
+      <ul>
+        {% for element in todoelements %}
+          <li>
+            <p>{{ element.task }} <br>at {{ element.date_Created }}</p>
+            <a href="{% url "change" pk=element.id %}">details</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <!-- Create Task Form -->
+    <section class="create-task">
+      <h2>Create Task</h2>
+      <form action="{% url "createtask" %}" method="post">
+        {% csrf_token %}
+        <label for="task-disc">Task:</label>
+        <input type="text" id="task-disc" name="taskdisc" required />
+        <button type="submit">Create</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

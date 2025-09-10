@@ -1,0 +1,830 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Department Chat: {{ department.name }}</title>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: #f4f7f6;
+      color: #333;
+      line-height: 1.6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Header Section */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+    /* Main Content Section */
+    .main-content {
+      flex: 1;
+      max-width: 1200px;
+      margin: 60px auto 0;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 60px);
+    }
+    /* Chat Container */
+    .chat-container {
+      display: flex;
+      flex: 1;
+      margin-bottom: 20px;
+      overflow: hidden;
+      height: calc(100% - 40px);
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 320px;
+      background-color: #fff;
+      border-radius: 8px 0 0 8px;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-section {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      max-height: 300px; /* Set a fixed height for all sections */
+      overflow-y: auto;  /* Enable vertical scrolling */
+    }
+    .sidebar-section:last-child {
+      border-bottom: none;
+      max-height: none; /* Remove max-height for the last section */
+      flex: 1;
+    }
+    .sidebar h2 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #eee;
+      color: #555;
+    }
+    .members-list, .tasks-list {
+      list-style: none;
+    }
+    .member-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .member-item:last-child {
+      border-bottom: none;
+    }
+    .member-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+    }
+
+    /* Add scrollbar styling for better appearance */
+    .sidebar-section::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-section::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    .sidebar-section::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 3px;
+    }
+
+    .sidebar-section::-webkit-scrollbar-thumb:hover {
+      background: #aaa;
+    }
+
+    /* Ensure members list has proper spacing */
+    .members-list {
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Member Link Styles */
+    .member-link {
+      display: flex;
+      align-items: center;
+      color: inherit;
+      text-decoration: none;
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      transition: background-color 0.2s ease;
+    }
+    .member-link:hover {
+      background-color: #f5f5f5;
+    }
+
+    /* Task Styles */
+    .task-item {
+      background: #f9f9f9;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 4px solid #ccc;
+      transition: all 0.2s ease;
+    }
+    .task-item:hover {
+      background: #f0f0f0;
+    }
+    .task-item.completed {
+      border-left-color: #4CAF50;
+      background-color: #e8f5e9;
+    }
+    .task-item.pending {
+      border-left-color: #ff9800;
+    }
+    .task-content {
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .task-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .task-status {
+      font-size: 12px;
+      color: #666;
+    }
+    .task-buttons {
+      display: flex;
+      gap: 5px;
+    }
+    .task-btn {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      color: white;
+    }
+    .task-btn.complete {
+      background-color: #4CAF50;
+    }
+    .task-btn.pending {
+      background-color: #ff9800;
+    }
+    .task-btn.delete {
+      background-color: #f44336;
+    }
+    .task-completed-by {
+      font-size: 11px;
+      color: #666;
+      font-style: italic;
+      margin-top: 5px;
+    }
+
+    /* Files Section Styles */
+    .file-upload {
+      margin-bottom: 15px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 5px;
+    }
+    .file-upload input[type="file"] {
+      margin: 8px 0;
+      width: 100%;
+    }
+    .file-upload input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .files-list {
+      margin-top: 15px;
+    }
+    .files-list ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .file-item {
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #eee;
+      border-radius: 5px;
+      background-color: #f8f8f8;
+    }
+    .file-info {
+      margin-bottom: 8px;
+    }
+    .file-title {
+      font-weight: bold;
+      color: #333;
+      display: block;
+    }
+    .file-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-danger {
+      background-color: #dc3545;
+    }
+    .btn-danger:hover {
+      background-color: #c82333;
+    }
+
+    /* Chat Box */
+    .chat-box {
+      flex: 1;
+      background-color: #fff;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-header {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      background-color: #f8f9fa;
+      border-radius: 0 8px 0 0;
+    }
+    .chat-header h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    .messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+    }
+    .message {
+      margin-bottom: 15px;
+      max-width: 70%;
+      display: flex;
+    }
+    .message.sent {
+      margin-left: auto;
+      flex-direction: row-reverse;
+    }
+    .message-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      margin: 0 8px;
+      object-fit: cover;
+      align-self: flex-start;
+    }
+    .message-bubble {
+      display: flex;
+      flex-direction: column;
+    }
+    .message-content {
+      padding: 10px 15px;
+      border-radius: 18px;
+      position: relative;
+      display: inline-block;
+    }
+    .message.received .message-content {
+      background-color: #f1f1f1;
+      border-top-left-radius: 0;
+    }
+    .message.sent .message-content {
+      background-color: #dcf8c6;
+      border-top-right-radius: 0;
+    }
+    .message-sender {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 2px;
+    }
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      text-align: right;
+      margin-top: 2px;
+    }
+    .chat-input {
+      padding: 15px;
+      border-top: 1px solid #eee;
+      display: flex;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 30px;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input button {
+      margin-left: 10px;
+      background-color: #337ab7;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .chat-input button:hover {
+      background-color: #23527c;
+    }
+
+    /* Message Actions */
+    .message-actions {
+      display: none;
+      margin-top: 5px;
+    }
+    .message:hover .message-actions {
+      display: block;
+    }
+    .edit-btn, .cancel-edit-btn, .save-edit-btn {
+      background: none;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-size: 12px;
+      margin-right: 5px;
+      padding: 2px 5px;
+    }
+    .edit-btn:hover, .cancel-edit-btn:hover, .save-edit-btn:hover {
+      color: #333;
+      text-decoration: underline;
+    }
+    .edit-form {
+      margin-top: 5px;
+    }
+    .edit-message-input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 60px;
+    }
+    .edit-actions {
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    /* Button Styles */
+    .btn-primary {
+      background-color: #337ab7;
+      color: #fff;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+      display: inline-block;
+      font-size: 14px;
+    }
+    .btn-primary:hover {
+      background-color: #23527c;
+    }
+    .navigation {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Notification Badge */
+    .notification-badge {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #f44336;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      z-index: 1001;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: none;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <header class="header">
+    <nav class="navbar">
+      <div class="container">
+        <ul class="nav-list">
+          {% if request.user.is_authenticated and request.user.is_ceo %}
+            <li><a href="{% url 'ceoindex' %}">Home</a></li>
+            <li><a href="{% url 'signup' %}">Users</a></li>
+            <li><a href="{% url 'file_list' %}">Files</a></li>
+            <li><a href="{% url 'asignTask' %}">Tasks</a></li>
+            <li><a href="{% url 'department_list' %}">Departments</a></li>
+            <li><a href="{% url 'user_list' %}">Chat</a></li>
+            <li><a href="{% url 'ai' %}">Kero</a></li>
+            <li><a href="{% url 'notifications' %}">Notifications</a></li>
+            <li><a href="{% url 'create_announcement' %}">create announcement</a></li>
+            <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+            <li><a href="{% url 'leaderboard' %}">leaderboard</a></li>
+            <li><a href="{% url 'ceo_profile' %}">Profile</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% elif request.user.is_authenticated %}
+            <li><a href="{% url 'employeeindex' %}">Home</a></li>
+            <li><a href="{% url 'employee_file_list' %}">Files</a></li>
+            <li><a href="{% url 'employee_departments' %}">Departments</a></li>
+            <li><a href="{% url 'user_list' %}">Chat</a></li>
+            <li><a href="{% url 'ai' %}">Kero</a></li>
+            <li><a href="{% url 'notifications' %}">Notifications</a></li>
+            <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+            <li><a href="{% url 'videosetup' %}">meeting</a></li>
+            <li><a href="{% url 'employee_profile' %}">Profile</a></li>
+            <li><a href="{% url 'employee_history' %}">employee_history</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Section -->
+  <main class="main-content">
+    <div class="chat-container">
+      <!-- Sidebar with Tasks, Members & Files -->
+      <div class="sidebar">
+        <!-- Department Tasks Section -->
+        <div class="sidebar-section">
+          <h2>Department Tasks</h2>
+          <ul class="tasks-list">
+            {% if department_tasks %}
+              {% for task in department_tasks %}
+                <li class="task-item {% if task.done %}completed{% else %}pending{% endif %}">
+                  <div class="task-content">{{ task.task }}</div>
+                  <div class="task-actions">
+                    <div class="task-status">
+                      Status: {% if task.done %}Completed{% else %}Pending{% endif %}
+                      {% if task.completed_by %}
+                        <div class="task-completed-by">
+                          Completed by {{ task.completed_by.username }}
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="task-buttons">
+                      <form action="{% url 'department_task_toggle' task.id %}" method="post" class="toggle-form">
+                        {% csrf_token %}
+                        {% if task.done %}
+                          <button type="submit" class="task-btn pending">Mark Pending</button>
+                        {% else %}
+                          <button type="submit" class="task-btn complete">Complete</button>
+                        {% endif %}
+                      </form>
+                      {% if request.user.is_ceo %}
+                        <form action="{% url 'department_task_delete' task.id %}" method="post" class="delete-form">
+                          {% csrf_token %}
+                          <button type="submit" class="task-btn delete">Delete</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            {% else %}
+              <p>No tasks assigned to this department yet.</p>
+            {% endif %}
+          </ul>
+        </div>
+
+        <!-- Department Members Section -->
+        <div class="sidebar-section">
+          <h2>Department Members</h2>
+          <ul class="members-list">
+            {% for membership in members %}
+              <li class="member-item">
+                <a href="{% url 'start_chat' membership.user.id %}" class="member-link">
+                  <img src="{{ membership.user.his_profile.profile_photo.url }}"
+                       alt="{{ membership.user.username }}"
+                       onerror="this.src='/media/default_profile_pic.jpg'"
+                       class="member-avatar">
+                  <span>{{ membership.user.username }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Department Files Section -->
+        <div class="sidebar-section">
+          <h2>Department Files</h2>
+
+          <!-- File Upload Form -->
+          <form id="file-upload-form" enctype="multipart/form-data" method="post"
+                action="{% if request.user.is_ceo %}{% url 'department_file_upload' department.id %}{% else %}{% url 'employee_department_file_upload' department.id %}{% endif %}">
+            {% csrf_token %}
+            <div class="file-upload">
+              <label for="file">Upload File:</label>
+              <input type="file" id="file" name="file" required>
+              <input type="text" id="title" name="title" placeholder="Title (optional)">
+              <button type="submit" class="btn-primary">Upload</button>
+            </div>
+          </form>
+
+          <!-- Files List -->
+          <div class="files-list">
+            {% if file_list %}
+              <ul>
+                {% for file in file_list %}
+                  <li class="file-item">
+                    <div class="file-info">
+                      <span class="file-title">{{ file.title }}</span>
+                      <small>By: {{ file.uploaded_by.username }} ({{ file.uploaded_at|date:"M d, Y" }})</small>
+                    </div>
+                    <div class="file-actions">
+                      <a href="{% if request.user.is_ceo %}{% url 'department_file_download' department.id file.id %}{% else %}{% url 'employee_department_file_download' department.id file.id %}{% endif %}"
+                         class="btn-primary btn-sm">Download</a>
+                      {% if request.user.is_ceo or request.user == file.uploaded_by %}
+                        <form method="post" action="{% url 'department_file_delete' department.id file.id %}" style="display: inline;">
+                          {% csrf_token %}
+                          <button type="submit" class="btn-danger btn-sm">Delete</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>No files shared yet</p>
+            {% endif %}
+          </div>
+        </div>
+        <!-- end Department Files Section -->
+
+      </div><!-- /.sidebar -->
+
+      <!-- Chat Box -->
+      <div class="chat-box">
+        <div class="chat-header">
+          <h2>{{ department.name }} Chat</h2>
+        </div>
+
+        <div class="messages" id="messages">
+          {% for message in messages %}
+            <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %}" data-message-id="{{ message.id }}">
+              <img src="{{ message.sender.his_profile.profile_photo.url }}"
+                   alt="{{ message.sender.username }}"
+                   onerror="this.src='/media/default_profile_pic.jpg'"
+                   class="message-avatar">
+              <div class="message-bubble">
+                {% if message.sender != request.user %}
+                  <div class="message-sender">{{ message.sender.username }}</div>
+                {% endif %}
+                <div class="message-content">
+                  <span class="message-text">{{ message.message }}</span>
+                  <div class="message-time">{{ message.timestamp|date:"g:i A" }}</div>
+
+                  {% if message.sender == request.user %}
+                    <div class="message-actions">
+                      <button class="edit-btn">Edit</button>
+                    </div>
+                  {% endif %}
+                </div>
+
+                {% if message.sender == request.user %}
+                  <div class="edit-form" style="display: none;">
+                    <textarea class="edit-message-input">{{ message.message }}</textarea>
+                    <div class="edit-actions">
+                      <button class="save-edit-btn">Save</button>
+                      <button class="cancel-edit-btn">Cancel</button>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="chat-input">
+          <input type="text" id="chat-message-input" placeholder="Type your message...">
+          <button type="button" id="chat-message-submit">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="navigation">
+      {% if request.user.is_ceo %}
+        <a href="{% url 'department_list' %}" class="btn-primary">Back to Departments</a>
+      {% else %}
+        {% if department.id %}
+          <a href="{% url 'department_detail' department.id %}" class="btn-primary">View Department Details</a>
+        {% endif %}
+        <a href="{% url 'employee_departments' %}" class="btn-primary">Back to Departments</a>
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- Notification Badge -->
+  <div id="notification-badge" class="notification-badge">
+    <span id="notification-badge-text">New notification received</span>
+  </div>
+
+  <!-- Notification Sound -->
+  <audio id="notification-sound" src="{% static 'sound/notification.mp3' %}" preload="auto"></audio>
+
+  <script>
+    // WebSocket setup
+    const departmentId = "{{ department.id }}";
+    const chatSocket = new WebSocket(
+      'ws://' + window.location.host + '/ws/department/' + departmentId + '/'
+    );
+
+    const notificationSocket = new WebSocket(
+      'ws://' + window.location.host + '/ws/notifications/'
+    );
+
+    notificationSocket.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      if (data.is_new) {
+        playNotificationSound();
+        showNotificationBadge(data.notification);
+      }
+    };
+
+    let audioEnabled = false;
+    document.addEventListener('click', function enableAudio() {
+      if (!audioEnabled) {
+        new (window.AudioContext || window.webkitAudioContext)();
+        audioEnabled = true;
+        document.removeEventListener('click', enableAudio);
+      }
+    });
+
+    function playNotificationSound() {
+      const audio = document.getElementById('notification-sound');
+      audio.play().catch(() => {});
+    }
+
+    function showNotificationBadge(text) {
+      const badge = document.getElementById('notification-badge');
+      document.getElementById('notification-badge-text').textContent = text;
+      badge.style.display = 'block';
+      setTimeout(() => badge.style.display = 'none', 5000);
+    }
+
+    chatSocket.onmessage = function(e) {
+      const data = JSON.parse(e.data);
+      if (data.type === 'edit') {
+        const msgEl = document.querySelector(`.message[data-message-id="${data.message_id}"]`);
+        if (msgEl) {
+          msgEl.querySelector('.message-text').textContent = data.updated_message;
+          if (data.sender === '{{ request.user.username }}') {
+            msgEl.querySelector('.message-content').style.display = 'block';
+            msgEl.querySelector('.edit-form').style.display = 'none';
+          }
+        }
+      } else {
+        const sender = data.sender;
+        const isMe = sender === '{{ request.user.username }}';
+        let profileImage = '/media/default_profile_pic.jpg';
+        if (isMe) {
+          const myAvatar = document.querySelector('.message.sent .message-avatar');
+          if (myAvatar) profileImage = myAvatar.src;
+        } else {
+          const memberImg = document.querySelector(`.member-item a[href*="/${sender}/"] img`);
+          if (memberImg) profileImage = memberImg.src;
+        }
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+        msgDiv.dataset.messageId = data.message_id || '';
+        msgDiv.innerHTML = `
+          <img src="${profileImage}" class="message-avatar" onerror="this.src='/media/default_profile_pic.jpg'">
+          <div class="message-bubble">
+            ${!isMe ? `<div class="message-sender">${sender}</div>` : ''}
+            <div class="message-content">
+              <span class="message-text">${data.message}</span>
+              <div class="message-time">${formatTime(new Date())}</div>
+              ${isMe ? `<div class="message-actions"><button class="edit-btn">Edit</button></div>` : ''}
+            </div>
+            ${isMe ? `
+            <div class="edit-form" style="display: none;">
+              <textarea class="edit-message-input">${data.message}</textarea>
+              <div class="edit-actions">
+                <button class="save-edit-btn">Save</button>
+                <button class="cancel-edit-btn">Cancel</button>
+              </div>
+            </div>` : ''}
+          </div>
+        `;
+        document.getElementById('messages').appendChild(msgDiv);
+        if (isMe) attachMessageEditListeners(msgDiv);
+        scrollToBottom();
+      }
+    };
+
+    chatSocket.onclose = () => console.error('Chat socket closed unexpectedly');
+
+    const input = document.getElementById('chat-message-input');
+    document.getElementById('chat-message-submit').onclick = sendMessage;
+    input.onkeyup = e => { if (e.key === 'Enter') sendMessage(); };
+
+    function sendMessage() {
+      const txt = input.value.trim();
+      if (!txt) return;
+      chatSocket.send(JSON.stringify({ type: 'message', message: txt }));
+      input.value = '';
+    }
+
+    function formatTime(date) {
+      let h = date.getHours(), m = date.getMinutes();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      m = m < 10 ? '0'+m : m;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function scrollToBottom() {
+      const msgs = document.getElementById('messages');
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function attachMessageEditListeners(el) {
+      el.querySelector('.edit-btn')?.addEventListener('click', () => {
+        el.querySelector('.message-content').style.display = 'none';
+        el.querySelector('.edit-form').style.display = 'block';
+      });
+      el.querySelector('.cancel-edit-btn')?.addEventListener('click', () => {
+        el.querySelector('.message-content').style.display = 'block';
+        el.querySelector('.edit-form').style.display = 'none';
+      });
+      el.querySelector('.save-edit-btn')?.addEventListener('click', () => {
+        const updated = el.querySelector('.edit-message-input').value.trim();
+        if (updated) {
+          chatSocket.send(JSON.stringify({ type: 'edit', message_id: el.dataset.messageId, updated_message: updated }));
+        }
+      });
+    }
+
+    document.querySelectorAll('.message.sent').forEach(attachMessageEditListeners);
+
+    // AJAX for task toggles & deletes
+    document.querySelectorAll('.toggle-form, .delete-form').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (form.classList.contains('delete-form') && !confirm('Are you sure you want to delete this task?')) return;
+        fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(r => r.ok ? window.location.reload() : alert('Failed to update'));
+      });
+    });
+
+    // initial scroll
+    scrollToBottom();
+  </script>
+</body>
+</html>

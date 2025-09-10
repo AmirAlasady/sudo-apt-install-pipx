@@ -1,0 +1,248 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Details</title>
+  <link rel="stylesheet" href="{% static 'style_profile.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: #f4f7f6;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    /* Header Section (Navigation remains unchanged) */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+    
+    /* Main Content Section */
+    .main-content {
+      max-width: 1200px;
+      margin: 100px auto 20px; /* Top margin adjusted for fixed header */
+      padding: 2rem 1rem;
+    }
+    
+    /* Task Card Styles */
+    .task-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      margin-bottom: 30px;
+    }
+    .task-card h1,
+    .task-card h2 {
+      margin-bottom: 20px;
+      font-weight: 600;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+    
+    /* Table Styles */
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .task-table th,
+    .task-table td {
+      text-align: left;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+    }
+    .task-table th {
+      background-color: #f4f4f4;
+      font-weight: 600;
+    }
+    
+    /* Fieldset for Task Status */
+    fieldset {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    legend {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    
+    /* Form Groups */
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .form-group input[type="text"],
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    
+    /* Button Styles */
+    .btn-primary {
+      background-color: #337ab7;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+      font-size: 1rem;
+    }
+    .btn-primary:hover {
+      background-color: #23527c;
+    }
+    .btn-secondary {
+      background-color: #f44336;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+      font-size: 1rem;
+    }
+    .btn-secondary:hover {
+      background-color: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <header class="header">
+    <nav class="navbar">
+        <div class="container">
+            <ul class="nav-list">
+                {% if request.user.is_authenticated %}
+                    <li><a href="{% url 'employeeindex' %}">Home</a></li>
+                    <li><a href="{% url 'employee_file_list' %}">Files</a></li>
+                    <li><a href="{% url 'employee_departments' %}">Departments</a></li>
+                    <li><a href="{% url 'user_list' %}">Chat</a></li>
+                    <li><a href="{% url 'ai' %}">Kero</a></li>
+                    <li><a href="{% url 'notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+                    <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+                    <li><a href="{% url 'employee_profile' %}">Profile</a></li>
+                    <li><a href="{% url 'employee_history' %}">Employee History</a></li>
+                    <li><a href="{% url 'logout' %}">Logout</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+  </header>
+  
+  <!-- Main Content Section -->
+  <main class="main-content">
+    <!-- Task Details Card -->
+    <div class="task-card">
+      <h1>Task Details</h1>
+      <table class="task-table">
+        <tbody>
+          <tr>
+            <th>Task</th>
+            <td>{{ thing.task }}</td>
+          </tr>
+          <tr>
+            <th>Created</th>
+            <td>{{ thing.date_Created }}</td>
+          </tr>
+          <tr>
+            <th>Status</th>
+            <td>{{ thing.done }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Change Task Status Card -->
+    <div class="task-card">
+      <h2>Change Task Status for "{{ thing.task }}"</h2>
+      <form action="{% url 'employee_change_task_status' pk=thing.id %}" method="post">
+        {% csrf_token %}
+        <fieldset>
+          <legend>Task Status</legend>
+          <div>
+            <input type="radio" id="done_true" name="done" value="True" {% if thing.done %}checked{% endif %}>
+            <label for="done_true">Done</label>
+          </div>
+          <div>
+            <input type="radio" id="done_false" name="done" value="False" {% if not thing.done %}checked{% endif %}>
+            <label for="done_false">Not Done</label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </form>
+      {% if thing.done and not thing.by_ceo %}
+      <form action="{% url 'employee_deltask' pk=thing.id %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <input type="hidden" name="_method" value="DELETE">
+        <button type="submit" class="btn-secondary">Delete</button>
+      </form>
+      {% endif %}
+    </div>
+    
+    <!-- Change Task Description Card -->
+    {% if not thing.by_ceo %}
+    <div class="task-card">
+      <h2>Change Task Description</h2>
+      <form action="{% url 'employee_change' pk=thing.id %}" method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="new_task">Change Task:</label>
+          <input type="text" id="new_task" name="new_task" required>
+        </div>
+        <button type="submit" class="btn-primary">Change</button>
+      </form>
+    </div>
+    {% endif %}
+    <div class="card">
+      <p><a href="{% url 'employeeindex' %}" class="btn-primary">Back</a></p>
+  </div>
+  </main>
+</body>
+</html>

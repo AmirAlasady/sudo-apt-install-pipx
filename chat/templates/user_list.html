@@ -1,0 +1,269 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User List</title>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  <style>
+    /* All your existing styles are perfect and remain unchanged */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: #f4f7f6;
+      color: #333;
+      line-height: 1.6;
+    }
+    .navbar {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li { margin-right: 20px; }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-list a:hover { color: #ccc; }
+    .main-content {
+      max-width: 1200px;
+      margin: 100px auto 20px;
+      padding: 2rem;
+    }
+    h1 { font-weight: 600; margin-bottom: 20px; }
+    .search-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    .search-form input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .btn-primary {
+      background-color: #337ab7;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-primary:hover { background-color: #23527c; }
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .user-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 15px;
+      text-align: center;
+    }
+    .user-card img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+    .user-card h3 {
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .user-card .btn { margin: 5px; }
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #f44336;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+    }
+    .modal .form-group { margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <!-- Header remains unchanged -->
+  <header class="header">
+    <nav class="navbar">
+        <div class="container">
+            <ul class="nav-list">
+                {% if request.user.is_authenticated and request.user.is_ceo %}
+                <li><a href="{% url 'ceoindex' %}">Home</a></li>
+                <li><a href="{% url 'signup' %}">Users</a></li>
+                <li><a href="{% url 'file_list' %}">Files</a></li>
+                <li><a href="{% url 'asignTask' %}">Tasks</a></li>
+                <li><a href="{% url 'department_list' %}">Departments</a></li>
+                <li><a href="{% url 'user_list' %}">Chat</a></li>
+                <li><a href="{% url 'ai' %}">Kero</a></li>
+                <li><a href="{% url 'notifications' %}">Notifications</a></li>
+                <li><a href="{% url 'create_announcement' %}">create announcement</a></li>
+                <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+                <li><a href="{% url 'leaderboard' %}">leaderboard</a></li>
+                <li><a href="{% url 'ceo_profile' %}">Profile</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+                {% elif request.user.is_authenticated %}
+                <li><a href="{% url 'employeeindex' %}">Home</a></li>
+                <li><a href="{% url 'employee_file_list' %}">Files</a></li>
+                <li><a href="{% url 'employee_departments' %}">Departments</a></li>
+                <li><a href="{% url 'user_list' %}">Chat</a></li>
+                <li><a href="{% url 'ai' %}">Kero</a></li>
+                <li><a href="{% url 'notifications' %}">Notifications</a></li>
+                <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+
+                <li><a href="{% url 'videosetup' %}">meeting</a></li>
+                <li><a href="{% url 'employee_profile' %}">Profile</a></li>
+                <li><a href="{% url 'employee_history' %}">employee_history</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+</header>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <h1>User List</h1>
+
+    <!-- THIS FORM IS NOW A STANDARD HTML FORM. It will cause a page reload. -->
+    <form method="GET" action="{% url 'user_list' %}" class="search-form">
+      <input type="text" name="search" placeholder="Search users..." value="{{ search_query }}">
+      <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    <!-- This user grid will now be rendered by Django on every page load -->
+    <div id="userGrid" class="user-grid">
+      {% for user in users %}
+      <div class="user-card" data-user-id="{{ user.id }}">
+        <img src="{{ user.his_profile.profile_photo.url }}" alt="Profile Photo" onerror="this.src='/media/default_profile_pic.jpg'">
+        <h3>{{ user.username }}</h3>
+        <a href="{% url 'start_chat' user.id %}" class="btn btn-primary">Message</a>
+        <button class="btn btn-primary send-file-btn" data-user-id="{{ user.id }}">Send File</button>
+      </div>
+      {% empty %}
+      <p>No users found.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- The "Send File" modal remains unchanged -->
+  <div id="sendFileModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal">×</button>
+      <h2>Send File</h2>
+      <form id="sendFileForm">
+        {% csrf_token %}
+        <input type="hidden" name="recipient_id" id="recipient_id">
+        <div class="form-group">
+          <label for="file_title">Title:</label>
+          <input type="text" id="file_title" name="title" placeholder="File title" required>
+        </div>
+        <div class="form-group">
+          <label for="file_input">Select File:</label>
+          <input type="file" id="file_input" name="file" required>
+        </div>
+        <button type="submit" class="btn-primary">Send File</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT SECTION: The AJAX search logic has been REMOVED. -->
+  <!-- The "Send File" modal and its AJAX functionality remain. -->
+  <script>
+    // Modal handling for "Send File"
+    const sendFileModal = document.getElementById("sendFileModal");
+    const closeModalBtn = document.getElementById("closeModal");
+    const sendFileForm = document.getElementById("sendFileForm");
+
+    function openModal(recipientId) {
+      document.getElementById("recipient_id").value = recipientId;
+      sendFileModal.classList.add("active");
+    }
+    function closeModal() {
+      sendFileModal.classList.remove("active");
+    }
+    closeModalBtn.addEventListener("click", closeModal);
+    window.addEventListener("click", function(e) {
+      if (e.target === sendFileModal) closeModal();
+    });
+
+    // Attach events to each "Send File" button
+    function attachSendFileEvents() {
+      document.querySelectorAll(".send-file-btn").forEach(button => {
+        button.addEventListener("click", function() {
+          const userId = this.getAttribute("data-user-id");
+          openModal(userId);
+        });
+      });
+    }
+    attachSendFileEvents();
+
+    // AJAX File Sending: Handle form submission without refresh.
+    sendFileForm.addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      try {
+        const response = await fetch("{% url 'send_file' 0 %}".replace("0", formData.get("recipient_id")), {
+          method: "POST",
+          body: formData,
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        const data = await response.json();
+        if (data.status === 'success') {
+          alert("File sent successfully: " + data.message);
+          closeModal();
+          sendFileForm.reset();
+        } else {
+          alert("Error sending file: " + data.message);
+        }
+      } catch (error) {
+        console.error("Error sending file:", error);
+        alert("Error sending file.");
+      }
+    });
+  </script>
+</body>
+</html>

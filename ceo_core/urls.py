@@ -1,0 +1,42 @@
+
+from django.urls import path
+from .views import *
+
+urlpatterns = [
+
+    path('ceoindex/',ceoindex,name='ceoindex'),
+    path('ceo_profile/',ceo_profile,name='ceo_profile'),
+    path('change/<int:pk>',change,name='change'),
+    path('deltask/<int:pk>',deltask,name='deltask'),
+    path('createtask/',createtask,name='createtask'),
+    path('file_list/', file_list, name='file_list'),
+    path('upload/', file_upload, name='file_upload'),
+    path('download/<int:file_id>/', file_download, name='file_download'), 
+    path('delete/<int:file_id>/', file_delete, name='file_delete'),  
+    path('asignTask/',asignTask,name='asignTask'),
+    path('ceo_task_asigner_deltask/<int:pk>', ceo_task_asigner_deltask, name='ceo_task_asigner_deltask'),
+    path('ceo_task_asigner_change_task/<int:pk>',ceo_task_asigner_change_task,name='ceo_task_asigner_change_task'),
+    path('followup/<int:task_id>/', follow_up, name='follow_up'),
+    path('generate_report/',generate_report,name='generate_report'),
+    path('leaderboard/', leaderboard, name='leaderboard'),
+    path('create-announcement/', create_announcement, name='create_announcement'),
+    path('announcement/<int:pk>/update/', update_announcement, name='update_announcement'),
+    path('announcement/<int:pk>/delete/', delete_announcement, name='delete_announcement'),
+    path('announcement/<int:announcement_id>/comments/', announcement_comments, name="announcement_comments"),
+    path('comment/<int:comment_id>/update/', update_comment, name="update_comment"),
+    path('comment/<int:comment_id>/delete/', delete_comment, name="delete_comment"),
+    path('departments/', department_list, name='department_list'),
+    path('departments/create/', department_create, name='department_create'),
+    path('departments/<int:pk>/update/', department_update, name='department_update'),
+    path('departments/<int:pk>/delete/', department_delete, name='department_delete'),
+    path('departments/<int:pk>/members/', department_members, name='department_members'),
+    path('departments/<int:pk>/members/add/', department_add_member, name='department_add_member'),
+    path('departments/<int:pk>/members/<int:user_id>/remove/', department_remove_member, name='department_remove_member'),
+    path('department/task/<int:pk>/delete/', department_task_delete, name='department_task_delete'),
+    path('department/task/<int:pk>/delete/', department_task_delete, name='department_task_delete'),
+    path('generate_department_report/', generate_department_report, name='generate_department_report'),
+    path('generate_department_report/<int:pk>/', generate_department_report, name='generate_department_report_single'),
+    path('departments/<int:pk>/files/upload/', department_file_upload, name='department_file_upload'),
+    path('departments/<int:dept_pk>/files/<int:file_pk>/download/', department_file_download, name='department_file_download'),
+    path('departments/<int:dept_pk>/files/<int:file_pk>/delete/', department_file_delete, name='department_file_delete'),
+]

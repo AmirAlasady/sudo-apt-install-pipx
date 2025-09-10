@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Company Management System{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  {% block styles %}{% endblock %}
+  <style>
+    /* Global styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f4f7f6;
+    }
+    
+    /* Header Section */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      padding: 0;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+    
+    /* Notification styles */
+    .notification-badge {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #f44336;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      z-index: 1001;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: none;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="header">
+    <nav class="navbar">
+      <div class="container">
+        <ul class="nav-list">
+          {% if request.user.is_authenticated and request.user.is_ceo %}
+              <li><a href="{% url 'ceoindex' %}">Home</a></li>
+              <li><a href="{% url 'signup' %}">Users</a></li>
+              <li><a href="{% url 'file_list' %}">Files</a></li>
+              <li><a href="{% url 'asignTask' %}">Tasks</a></li>
+              <li><a href="{% url 'department_list' %}">Departments</a></li>
+              <li><a href="{% url 'user_list' %}">Chat</a></li>
+              <li><a href="{% url 'ai' %}">Kero</a></li>
+              <li><a href="{% url 'notifications' %}">Notifications</a></li>
+              <li><a href="{% url 'create_announcement' %}">create announcement</a></li>
+              <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+              <li><a href="{% url 'leaderboard' %}">leaderboard</a></li>
+              <li><a href="{% url 'ceo_profile' %}">Profile</a></li>
+              <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% elif request.user.is_authenticated %}
+              <li><a href="{% url 'employeeindex' %}">Home</a></li>
+              <li><a href="{% url 'employee_file_list' %}">Files</a></li>
+              <li><a href="{% url 'employee_departments' %}">Departments</a></li>
+              <li><a href="{% url 'user_list' %}">Chat</a></li>
+              <li><a href="{% url 'ai' %}">Kero</a></li>
+              <li><a href="{% url 'notifications' %}">Notifications</a></li>
+              <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+              <li><a href="{% url 'videosetup' %}">meeting</a></li>
+              <li><a href="{% url 'employee_profile' %}">Profile</a></li>
+              <li><a href="{% url 'employee_history' %}">employee_history</a></li>
+              <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+  </header>
+  
+  <!-- Main Content -->
+  <main class="{% block main_class %}main-content{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  
+  <!-- Notification Badge -->
+  <div id="notification-badge" class="notification-badge">
+    <span id="notification-badge-text">New notification received</span>
+  </div>
+  
+  <!-- Notification Sound -->
+  <audio id="notification-sound" src="{% static 'sound/notification.mp3' %}" preload="auto"></audio>
+  
+  <script>
+    {% if request.user.is_authenticated %}
+    // Connect to notifications WebSocket
+    const notificationSocket = new WebSocket(
+      'ws://' + window.location.host + '/ws/notifications/'
+    );
+    
+    notificationSocket.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      if (data.is_new) {
+        // Play notification sound
+        playNotificationSound();
+        // Show notification badge
+        showNotificationBadge(data.notification);
+      }
+    };
+    
+    // Notification sound function
+    function playNotificationSound() {
+      const audio = document.getElementById('notification-sound');
+      audio.play().catch(error => console.log('Audio prevented:', error));
+    }
+    
+    // Show notification badge
+    function showNotificationBadge(text) {
+      const badge = document.getElementById('notification-badge');
+      const badgeText = document.getElementById('notification-badge-text');
+      badgeText.textContent = text;
+      badge.style.display = 'block';
+      setTimeout(() => { badge.style.display = 'none'; }, 5000);
+    }
+    
+    // Enable audio on first interaction
+    let audioEnabled = false;
+    document.addEventListener('click', function enableAudio() {
+      if (!audioEnabled) {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        audioEnabled = true;
+        document.removeEventListener('click', enableAudio);
+      }
+    });
+    {% endif %}
+  </script>
+  
+  {% block scripts %}{% endblock %}
+</body>
+</html>

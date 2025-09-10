@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications</title>
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+    }
+    /* Header Section */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+    /* Main Content Section */
+    .main-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      margin-top: 60px;
+    }
+    h1 {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    /* Notification List Section */
+    .notification-list h2 {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .notification-list ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* Enhanced notification items */
+    .notification-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 15px;
+      background-color: #f9f9f9;
+      border-left: 4px solid #2196F3;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .notification-item.new {
+      background-color: #e3f2fd;
+      border-left-color: #f44336;
+      animation: highlight 2s ease;
+    }
+    
+    @keyframes highlight {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    
+    .notification-list li button {
+      padding: 5px 10px;
+      background-color: #d9534f;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .notification-list li button:hover {
+      background-color: #c9302c;
+    }
+    
+    /* Notification badge for visual alerts */
+    .notification-badge {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #f44336;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      z-index: 1001;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: none;
+      animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    /* Empty state message */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #777;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <header class="header">
+    <nav class="navbar">
+        <div class="container">
+            <ul class="nav-list">
+                {% if request.user.is_authenticated and request.user.is_ceo %}
+                <li><a href="{% url 'ceoindex' %}">Home</a></li>
+                <li><a href="{% url 'signup' %}">Users</a></li>
+                <li><a href="{% url 'file_list' %}">Files</a></li>
+                <li><a href="{% url 'asignTask' %}">Tasks</a></li>
+                <li><a href="{% url 'department_list' %}">Departments</a></li>
+                <li><a href="{% url 'user_list' %}">Chat</a></li>
+                <li><a href="{% url 'ai' %}">Kero</a></li>
+                <li><a href="{% url 'notifications' %}">Notifications</a></li>
+                <li><a href="{% url 'create_announcement' %}">create announcement</a></li>
+                <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+                <li><a href="{% url 'leaderboard' %}">leaderboard</a></li>
+                <li><a href="{% url 'ceo_profile' %}">Profile</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+                {% elif request.user.is_authenticated %}
+                <li><a href="{% url 'employeeindex' %}">Home</a></li>
+                <li><a href="{% url 'employee_file_list' %}">Files</a></li>
+                <li><a href="{% url 'employee_departments' %}">Departments</a></li>
+                <li><a href="{% url 'user_list' %}">Chat</a></li>
+                <li><a href="{% url 'ai' %}">Kero</a></li>
+                <li><a href="{% url 'notifications' %}">Notifications</a></li>
+                <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+
+                <li><a href="{% url 'videosetup' %}">meeting</a></li>
+                <li><a href="{% url 'employee_profile' %}">Profile</a></li>
+                <li><a href="{% url 'employee_history' %}">employee_history</a></li>
+                <li><a href="{% url 'logout' %}">Logout</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+</header>
+
+  <!-- Main Content Section -->
+  <main class="main-content">
+    <h1>Notifications</h1>
+    <!-- Notification List -->
+    <div class="notification-list">
+      <ul id="notifications">
+        <!-- Existing notifications will be loaded here -->
+        {% for notification in notifications %}
+        <li id="notification-{{ notification.id }}" class="notification-item">
+          <span class="notif-text">{{ notification.description }}</span>
+          <button onclick="deleteNotification({{ notification.id }})">Delete</button>
+        </li>
+        {% empty %}
+        <div class="empty-state">No notifications yet</div>
+        {% endfor %}
+      </ul>
+    </div>
+  </main>
+
+  <!-- Notification Badge for Visual Alerts -->
+  <div id="notification-badge" class="notification-badge">
+    <span id="notification-badge-text">New notification received</span>
+  </div>
+  
+  <!-- Audio Element for Notification Sound -->
+  <audio id="notification-sound" src="{% static 'sound/notification.mp3' %}" preload="auto"></audio>
+
+  <!-- JavaScript for WebSocket and Notification Handling -->
+  <script>
+    // Flag to check if user has interacted (required for audio playback)
+    let userInteracted = false;
+    // Keep track of received notification IDs to prevent duplicates
+    const receivedNotifications = new Set();
+    
+    function enableAudioPlayback() {
+      userInteracted = true;
+      document.removeEventListener('click', enableAudioPlayback);
+      document.removeEventListener('keydown', enableAudioPlayback);
+      
+      // Create audio context to enable audio
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    document.addEventListener('click', enableAudioPlayback);
+    document.addEventListener('keydown', enableAudioPlayback);
+
+    // Establish WebSocket connection
+    const socket = new WebSocket(`ws://${window.location.host}/ws/notifications/`);
+    
+    socket.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      const notificationId = data.main_id;
+      
+      // Skip if we've already received this notification
+      if (receivedNotifications.has(notificationId)) {
+        return;
+      }
+      
+      // Add to our set of received notifications
+      receivedNotifications.add(notificationId);
+      
+      const notification = data.notification;
+      const isNew = data.is_new;
+      const senderId = data.sender_id;
+      
+      // Play sound for new notifications if user has interacted
+      if (isNew && userInteracted) {
+        playNotificationSound();
+        showNotificationBadge(notification);
+      }
+      
+      // Check if an empty state message exists and remove it
+      const emptyState = document.querySelector('.empty-state');
+      if (emptyState) {
+        emptyState.remove();
+      }
+      
+      // Create new notification list item
+      const notificationsList = document.getElementById('notifications');
+      
+      // Check if this notification already exists in the DOM
+      if (!document.getElementById(`notification-${notificationId}`)) {
+        const li = document.createElement('li');
+        li.id = `notification-${notificationId}`;
+        li.className = isNew ? 'notification-item new' : 'notification-item';
+        li.innerHTML = `
+          <span class="notif-text">${notification}</span>
+          <button onclick="deleteNotification(${notificationId})">Delete</button>
+        `;
+        
+        // When clicking the notification (but not the button), redirect to sender's chat room
+        li.addEventListener('click', function(e) {
+          if (e.target.tagName.toLowerCase() !== 'button' && senderId) {
+            window.location.href = `/chat/start_chat/${senderId}/`;
+          }
+        });
+        
+        // Add to the beginning of the list
+        if (notificationsList.firstChild) {
+          notificationsList.insertBefore(li, notificationsList.firstChild);
+        } else {
+          notificationsList.appendChild(li);
+        }
+        
+        // Remove highlight class after 10 seconds
+        if (isNew) {
+          setTimeout(() => {
+            li.classList.remove('new');
+          }, 10000);
+        }
+      }
+    };
+
+    socket.onclose = function(event) {
+      console.error('WebSocket closed unexpectedly');
+    };
+
+    // Function to play notification sound
+    function playNotificationSound() {
+      const audio = document.getElementById('notification-sound');
+      audio.play().catch(error => {
+        console.error("Audio play error:", error);
+      });
+    }
+    
+    // Function to show notification badge
+    function showNotificationBadge(text) {
+      const badge = document.getElementById('notification-badge');
+      const badgeText = document.getElementById('notification-badge-text');
+      
+      badgeText.textContent = text;
+      badge.style.display = 'block';
+      
+      // Hide badge after 5 seconds
+      setTimeout(() => {
+        badge.style.display = 'none';
+      }, 5000);
+    }
+
+    // Function to delete a notification without page refresh
+    function deleteNotification(notificationId) {
+      fetch(`/chat/notificationsdelete/${notificationId}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      })
+      .then(res => {
+        if (res.ok) {
+          const notificationElement = document.getElementById(`notification-${notificationId}`);
+          if (notificationElement) {
+            notificationElement.remove();
+          }
+          
+          // Remove this ID from our tracking set
+          receivedNotifications.delete(notificationId);
+          
+          // If no more notifications, show empty state
+          const notifications = document.getElementById('notifications');
+          if (notifications.children.length === 0) {
+            const emptyState = document.createElement('div');
+            emptyState.className = 'empty-state';
+            emptyState.textContent = 'No notifications yet';
+            notifications.appendChild(emptyState);
+          }
+        } else {
+          console.error('Failed to delete the notification');
+        }
+      })
+      .catch(err => console.error('Error:', err));
+    }
+  </script>
+</body>
+</html>

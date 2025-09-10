@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Task History</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f4f7f6;
+    }
+    
+    /* Header Section (Navigation remains unchanged) */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+    
+    /* Main Content Section */
+    .main-content {
+      max-width: 1200px;
+      margin: 80px auto 20px; /* Adjusted margin for fixed header */
+      padding: 2rem 1rem;
+    }
+    
+    /* Card Container */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem;
+      margin-bottom: 30px;
+    }
+    
+    h1, h2, h3 {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    
+    /* Table Styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    table th,
+    table td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    table th {
+      background-color: #f4f4f4;
+      font-weight: 600;
+    }
+    table tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    
+    /* Button Styles */
+    .btn-primary {
+      background-color: #337ab7;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #23527c;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section (DO NOT MODIFY) -->
+    <!-- Header Section -->
+    <header class="header">
+      <nav class="navbar">
+          <div class="container">
+              <ul class="nav-list">
+                  {% if request.user.is_authenticated %}
+                      <li><a href="{% url 'employeeindex' %}">Home</a></li>
+                      <li><a href="{% url 'employee_file_list' %}">Files</a></li>
+                      <li><a href="{% url 'employee_departments' %}">Departments</a></li>
+                      <li><a href="{% url 'user_list' %}">Chat</a></li>
+                      <li><a href="{% url 'ai' %}">Kero</a></li>
+                      <li><a href="{% url 'notifications' %}">Notifications</a></li>
+                      <li><a href="{% url 'announcement_list' %}">Announcements</a></li>
+                      <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+                      <li><a href="{% url 'employee_profile' %}">Profile</a></li>
+                      <li><a href="{% url 'employee_history' %}">Employee History</a></li>
+                      <li><a href="{% url 'logout' %}">Logout</a></li>
+                  {% endif %}
+              </ul>
+          </div>
+      </nav>
+    </header>
+  
+  <!-- Main Content Section -->
+  <main class="main-content">
+    <div class="card">
+      
+      <h1>My Task History</h1>
+      
+      {% if history_records %}
+     
+        <table>
+          <thead>
+            <tr>
+              <th>Task Description</th>
+              <th>Date Completed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in history_records %}
+              <tr>
+                <td>{{ record.task_text }}</td>
+                <td>{{ record.date_done }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No task history available.</p>
+        <br>
+      {% endif %}
+      <p><a href="{% url 'employeeindex' %}" class="btn-primary">Back to Dashboard</a></p>
+    </div>
+  </main>
+</body>
+</html>

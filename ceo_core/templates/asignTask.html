@@ -1,0 +1,554 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasks</title>
+  <link rel="stylesheet" href="{% static 'style_profile.css' %}">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet" />
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f4f7f6;
+    }
+    
+    /* Header Section (Navigation remains unchanged) */
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-list li {
+      margin-right: 20px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .nav-list a:hover {
+      color: #ccc;
+    }
+    
+    /* Main Content Section */
+    .main-content {
+      max-width: 1200px;
+      margin: 80px auto 20px; /* Adjusted margin for fixed header */
+      padding: 2rem 1rem;
+    }
+    
+    /* Card Container */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem;
+      margin-bottom: 30px;
+    }
+    
+    h1, h2, h3 {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    
+    /* Alert Styles */
+    .alert {
+      padding: 10px;
+      margin: 20px 0;
+      border-radius: 5px;
+      color: #fff;
+      background-color: #f44336;
+    }
+    .alert-info {
+      background-color: #2196F3;
+    }
+    .alert-success {
+      background-color: #4CAF50;
+    }
+    .alert-warning {
+      background-color: #ff9800;
+    }
+    
+    /* Form Styles */
+    form {
+      margin-bottom: 30px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+    }
+    .form-group input[type="text"],
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    
+    /* Radio Buttons */
+    .radio-group {
+      display: flex;
+      margin-bottom: 15px;
+    }
+    .radio-group input[type="radio"] {
+      margin-right: 5px;
+    }
+    .radio-group label {
+      margin-right: 20px;
+      display: inline-flex;
+      align-items: center;
+    }
+    
+    /* Button Styles */
+    .btn-primary {
+      background-color: #337ab7;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+      display: inline-block;
+    }
+    .btn-primary:hover {
+      background-color: #23527c;
+    }
+    
+    /* Table Styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    table th,
+    table td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    table th {
+      background-color: #f4f4f4;
+      font-weight: 600;
+    }
+    table tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    table a {
+      color: #337ab7;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    table a:hover {
+      text-decoration: underline;
+    }
+
+    /* Custom Dropdown Styles */
+    .custom-dropdown {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .selected-option {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #fff;
+    }
+
+    .selected-option-img {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+    }
+
+    .dropdown-options {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-top: none;
+      border-radius: 0 0 5px 5px;
+      background-color: #fff;
+      z-index: 1000;
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .dropdown-option {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .dropdown-option:hover {
+      background-color: #f5f5f5;
+    }
+
+    .dropdown-option-img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+    }
+
+    /* Show dropdown when active */
+    .custom-dropdown.active .dropdown-options {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <header class="header">
+    <nav class="navbar">
+      <div class="container">
+        <ul class="nav-list">
+          {% if request.user.is_authenticated %}
+            <li><a href="{% url 'ceoindex' %}">Home</a></li>
+            <li><a href="{% url 'signup' %}">Users</a></li>
+            <li><a href="{% url 'file_list' %}">Files</a></li>
+            <li><a href="{% url 'asignTask' %}">Tasks</a></li>
+            <li><a href="{% url 'department_list' %}">Departments</a></li>
+            <li><a href="{% url 'user_list' %}">Chat</a></li>
+            <li><a href="{% url 'ai' %}">Kero</a></li>
+            <li><a href="{% url 'notifications' %}">Notifications</a></li>
+            <li><a href="{% url 'create_announcement' %}">create announcement</a></li>
+            <li><a href="{% url 'videosetup' %}">Meeting</a></li>
+            <li><a href="{% url 'leaderboard' %}">leaderboard</a></li>
+            <li><a href="{% url 'ceo_profile' %}">Profile</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+  </header>
+  
+  <!-- Main Content Section -->
+  <main class="main-content">
+    <!-- Message Display Section -->
+    {% for message in messages %}
+      <div id="myAlert" class="alert alert-{{ message.tags }}" role="alert">
+        <p>{{ message }}</p>
+      </div>
+      <script>
+        // Auto-hide alert after 4 seconds
+        setTimeout(() => {
+          const alertElement = document.getElementById('myAlert');
+          if (alertElement) {
+            alertElement.style.display = 'none';
+          }
+        }, 4000);
+      </script>
+    {% endfor %}
+    
+    <!-- Search Form Card -->
+    <div class="card">
+      <form action="{% url 'asignTask' %}" method="get">
+        <div class="form-group">
+          <label for="search_user">Search by Username (Optional):</label>
+          <input type="text" id="search_user" name="search_user" value="{{ search_user }}">
+        </div>
+        <button type="submit" class="btn-primary">Search</button>
+      </form>
+    </div>
+    
+    <!-- Assign New Task Card -->
+    <div class="card">
+      <h1>Assign New Task</h1>
+      <form method="post" action="{% url 'asignTask' %}" id="taskForm">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="task">Task:</label>
+          <input type="text" name="task" id="task" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Assign To:</label>
+          <div class="radio-group">
+            <input type="radio" id="task_type_user" name="task_type" value="user" checked>
+            <label for="task_type_user">Individual User</label>
+            
+            <input type="radio" id="task_type_department" name="task_type" value="department">
+            <label for="task_type_department">Department</label>
+          </div>
+        </div>
+        
+        <!-- User Selection (shown by default) -->
+        <div class="form-group user-selection">
+          <label for="author">Employee:</label>
+          <!-- Hidden input for the selected user ID -->
+          <input type="hidden" name="author" id="author_input" value="{% if users %}{{ users.0.id }}{% endif %}">
+          
+          <!-- Custom dropdown with profile pictures -->
+          <div class="custom-dropdown" id="employeeDropdown">
+            <div class="selected-option" id="selectedOption">
+              {% if users %}
+                <img src="{{ users.0.his_profile.profile_photo.url }}" 
+                     onerror="this.src='/media/default_profile_pic.jpg'" 
+                     alt="{{ users.0.username }}" 
+                     class="selected-option-img">
+                <span>{{ users.0.username }}</span>
+              {% else %}
+                <span>Select an employee</span>
+              {% endif %}
+            </div>
+            <div class="dropdown-options">
+              {% for user in users %}
+                <div class="dropdown-option" data-value="{{ user.id }}">
+                  <img src="{{ user.his_profile.profile_photo.url }}" 
+                       onerror="this.src='/media/default_profile_pic.jpg'" 
+                       alt="{{ user.username }}" 
+                       class="dropdown-option-img">
+                  <span>{{ user.username }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        
+        <!-- Department Selection (hidden by default) -->
+        <div class="form-group department-selection" style="display: none;">
+          <label for="department">Department:</label>
+          <select name="department" id="department">
+            {% for department in departments %}
+              <option value="{{ department.id }}">{{ department.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        
+        <button type="submit" class="btn-primary">Create Task</button>
+      </form>
+    </div>
+    
+    <!-- Tasks Table Card -->
+    <div class="card">
+      <h2>Individual Tasks</h2>
+      {% if users_todo %}
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Task</th>
+              <th>Created At</th>
+              <th>Done</th>
+              <th>By CEO</th>
+              <th>Actions</th>
+              <th>Follow Up</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in users_todo %}
+              <tr>
+                <td>{{ item.author.username }}</td>
+                <td>{{ item.task }}</td>
+                <td>{{ item.date_Created }}</td>
+                <td>{{ item.done }}</td>
+                <td>{{ item.by_ceo }}</td>
+                <td>
+                  {% if item.by_ceo %}
+                    <form action="{% url 'ceo_task_asigner_deltask' pk=item.id %}" method="post" style="display:inline;">
+                      {% csrf_token %}
+                      <input type="hidden" name="_method" value="DELETE">
+                      <button type="submit" class="btn-primary" onclick="return confirm('Are you sure you want to delete this task?');">Delete</button>
+                    </form>
+                    <form action="{% url 'ceo_task_asigner_change_task' pk=item.id %}" method="post" style="display:inline;">
+                      {% csrf_token %}
+                      <input type="text" name="new_task" id="new_task" placeholder="New Task" value="{{ item.task }}" required>
+                      <button type="submit" class="btn-primary">Change</button>
+                    </form>
+                  </td>
+                  <td><a href="{% url 'follow_up' task_id=item.id %}">Follow Up</a></td>
+                  {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No individual tasks found.</p>
+      {% endif %}
+    </div>
+    
+    <!-- Department Tasks Table -->
+    <div class="card">
+      <h2>Department Tasks</h2>
+      {% if department_tasks %}
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Task</th>
+              <th>Created At</th>
+              <th>Done</th>
+              <th>Completed By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in department_tasks %}
+              <tr>
+                <td>{{ task.department.name }}</td>
+                <td>{{ task.task }}</td>
+                <td>{{ task.date_created }}</td>
+                <td>{% if task.done %}Yes{% else %}No{% endif %}</td>
+                <td>
+                  {% if task.completed_by %}
+                    {{ task.completed_by.username }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+                <td>
+                  <form action="{% url 'department_task_delete' task.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-primary" onclick="return confirm('Are you sure you want to delete this task?');">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No department tasks found.</p>
+      {% endif %}
+    </div>
+    
+    <!-- Download Report Card -->
+    <div class="card">
+      <h2>Download Report</h2>
+      <form method="get" action="{% url 'generate_report' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary">Download</button>
+      </form>
+    </div>
+  </main>
+  
+  <script>
+    // Custom Dropdown Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const dropdown = document.getElementById('employeeDropdown');
+      const selectedOption = document.getElementById('selectedOption');
+      const options = document.querySelectorAll('.dropdown-option');
+      const authorInput = document.getElementById('author_input');
+      
+      // Toggle dropdown visibility
+      selectedOption.addEventListener('click', function() {
+        dropdown.classList.toggle('active');
+      });
+      
+      // Handle option selection
+      options.forEach(option => {
+        option.addEventListener('click', function() {
+          // Get the selected user's data
+          const userId = this.getAttribute('data-value');
+          const username = this.querySelector('span').textContent;
+          const imgSrc = this.querySelector('img').src;
+          
+          // Update the hidden input
+          authorInput.value = userId;
+          
+          // Update the selected option display
+          selectedOption.innerHTML = `
+            <img src="${imgSrc}" alt="${username}" class="selected-option-img">
+            <span>${username}</span>
+          `;
+          
+          // Close the dropdown
+          dropdown.classList.remove('active');
+        });
+      });
+      
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!dropdown.contains(event.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+      
+      // Toggle between user and department selection
+      const userRadio = document.getElementById('task_type_user');
+      const deptRadio = document.getElementById('task_type_department');
+      const userSelection = document.querySelector('.user-selection');
+      const deptSelection = document.querySelector('.department-selection');
+      
+      userRadio.addEventListener('change', function() {
+        if (this.checked) {
+          userSelection.style.display = 'block';
+          deptSelection.style.display = 'none';
+        }
+      });
+      
+      deptRadio.addEventListener('change', function() {
+        if (this.checked) {
+          userSelection.style.display = 'none';
+          deptSelection.style.display = 'block';
+        }
+      });
+    });
+    
+    // Auto-refresh functionality
+    var autoRefreshTimeoutId = null;
+    function scheduleRefresh() {
+      autoRefreshTimeoutId = setTimeout(function() {
+        window.location.reload(true);
+      }, 15 * 1000); // 15 seconds
+    }
+    function clearScheduleRefresh() {
+      clearTimeout(autoRefreshTimeoutId);
+    }
+    document.addEventListener('click', function() {
+      clearScheduleRefresh();
+      scheduleRefresh();
+    });
+    document.addEventListener('keypress', function() {
+      clearScheduleRefresh();
+      scheduleRefresh();
+    });
+    document.addEventListener('focus', function() {
+      scheduleRefresh();
+    });
+    window.onfocus = function() {
+      scheduleRefresh();
+    };
+    // Initialize auto refresh
+    scheduleRefresh();
+  </script>
+</body>
+</html>
